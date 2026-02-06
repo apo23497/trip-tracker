@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trip Tracker</title>
+  <style>
+    /* ===== CSS Variables ===== */
+    :root {
+      --color-bg: #faf7f5;
+      --color-surface: #ffffff;
+      --color-accent: #d4725c;
+      --color-accent-hover: #c0604b;
+      --color-accent-light: #fdf0ed;
+      --color-text: #2d2a26;
+      --color-text-secondary: #7a7570;
+      --color-border: #e8e2dd;
+      --color-danger: #d94f4f;
+      --color-danger-hover: #c23a3a;
+      --color-star: #f0a830;
+      --color-star-empty: #ddd6cf;
+      --color-overlay: rgba(45, 42, 38, 0.45);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.12);
+      --transition: 0.2s ease;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    /* ===== Reset & Base ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--color-bg);
+      color: var(--color-text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ===== Layout ===== */
+    .app-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    /* ===== Header ===== */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--color-text);
+      letter-spacing: -0.02em;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .back-btn {
+      background: none;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: var(--color-text-secondary);
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .back-btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+    /* ===== Buttons ===== */
+    .btn-primary {
+      background: var(--color-accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition);
+    }
+    .btn-primary:hover { background: var(--color-accent-hover); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .btn-secondary:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+    .btn-danger {
+      background: var(--color-danger);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+    .btn-danger:hover { background: var(--color-danger-hover); }
+
+    .btn-icon {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      color: var(--color-text-secondary);
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-icon:hover { background: var(--color-accent-light); color: var(--color-accent); }
+
+    /* ===== Grid ===== */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    /* ===== Trip Card ===== */
+    .trip-card {
+      background: var(--color-surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: box-shadow var(--transition), transform var(--transition);
+      position: relative;
+    }
+    .trip-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .trip-card-cover {
+      height: 160px;
+      background: linear-gradient(135deg, var(--color-accent-light) 0%, #e8d5cf 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .trip-card-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .trip-card-cover .placeholder-icon {
+      font-size: 2.5rem;
+      opacity: 0.4;
+    }
+    .trip-card-body {
+      padding: 16px 18px;
+    }
+    .trip-card-body h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .trip-card-meta {
+      font-size: 0.85rem;
+      color: var(--color-text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .trip-card-actions {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .trip-card:hover .trip-card-actions { opacity: 1; }
+    .trip-card-actions .btn-icon {
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(4px);
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+    }
+
+    /* ===== Activity Card ===== */
+    .activity-card {
+      background: var(--color-surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow var(--transition), transform var(--transition);
+      position: relative;
+    }
+    .activity-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .activity-card-photo {
+      height: 180px;
+      background: linear-gradient(135deg, #e8e2dd 0%, #d4cfc9 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .activity-card-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .activity-card-photo .placeholder-icon {
+      font-size: 2rem;
+      opacity: 0.35;
+    }
+    .activity-card-body {
+      padding: 14px 16px;
+    }
+    .activity-card-body h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .activity-card-location {
+      font-size: 0.82rem;
+      color: var(--color-text-secondary);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .activity-card-date {
+      font-size: 0.82rem;
+      color: var(--color-text-secondary);
+      margin-bottom: 6px;
+    }
+    .activity-card-notes {
+      font-size: 0.85rem;
+      color: var(--color-text-secondary);
+      margin-top: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.45;
+    }
+    .activity-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .activity-card-actions {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .activity-card:hover .activity-card-actions { opacity: 1; }
+    .activity-card-actions .btn-icon {
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(4px);
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+    }
+
+    /* ===== Stars ===== */
+    .stars {
+      display: flex;
+      gap: 2px;
+    }
+    .stars .star {
+      cursor: default;
+      font-size: 1rem;
+      color: var(--color-star-empty);
+      transition: color var(--transition);
+    }
+    .stars .star.filled { color: var(--color-star); }
+    .stars-input .star {
+      cursor: pointer;
+      font-size: 1.4rem;
+    }
+    .stars-input .star:hover { color: var(--color-star); }
+
+    /* ===== Modal ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--color-overlay);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.2s ease;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: var(--color-surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.25s ease;
+    }
+    .modal-header {
+      padding: 20px 24px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .modal-body { padding: 20px 24px; }
+    .modal-footer {
+      padding: 0 24px 20px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Form ===== */
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--color-text);
+    }
+    .form-group input[type="text"],
+    .form-group input[type="date"],
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-family: var(--font);
+      color: var(--color-text);
+      background: var(--color-bg);
+      transition: border-color var(--transition);
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--color-accent);
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .form-row {
+      display: flex;
+      gap: 12px;
+    }
+    .form-row .form-group { flex: 1; }
+
+    .photo-upload {
+      border: 2px dashed var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .photo-upload:hover {
+      border-color: var(--color-accent);
+      background: var(--color-accent-light);
+    }
+    .photo-upload input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .photo-upload .upload-label {
+      font-size: 0.85rem;
+      color: var(--color-text-secondary);
+    }
+    .photo-upload .upload-label strong {
+      color: var(--color-accent);
+    }
+    .photo-preview {
+      max-width: 100%;
+      max-height: 140px;
+      border-radius: var(--radius-sm);
+      margin-top: 8px;
+    }
+    .photo-preview-container {
+      position: relative;
+      display: inline-block;
+    }
+    .photo-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ===== Empty State ===== */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--color-text-secondary);
+    }
+    .empty-state .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      opacity: 0.4;
+    }
+    .empty-state h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: 8px;
+    }
+    .empty-state p {
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    /* ===== Confirm Dialog ===== */
+    .confirm-body {
+      text-align: center;
+      padding: 10px 0 20px;
+    }
+    .confirm-body p {
+      font-size: 0.95rem;
+      color: var(--color-text-secondary);
+    }
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    /* ===== Export/Import Toolbar ===== */
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .toolbar .btn-secondary {
+      padding: 8px 14px;
+      font-size: 0.82rem;
+    }
+
+    /* ===== Storage Warning ===== */
+    .storage-warning {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      color: #856404;
+      margin-bottom: 20px;
+      display: none;
+    }
+    .storage-warning.visible { display: block; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 640px) {
+      .app-container { padding: 16px 14px 40px; }
+      .header h1 { font-size: 1.35rem; }
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-row { flex-direction: column; gap: 0; }
+      .modal { max-width: 100%; margin: 10px; }
+      .header { flex-direction: column; align-items: flex-start; }
+      .trip-card-actions, .activity-card-actions { opacity: 1; }
+    }
+
+    /* ===== Trip detail header info ===== */
+    .trip-detail-info {
+      margin-bottom: 24px;
+      font-size: 0.9rem;
+      color: var(--color-text-secondary);
+    }
+
+    /* ===== Hidden ===== */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Storage Warning -->
+    <div class="storage-warning" id="storageWarning">
+      Storage is getting full. Consider exporting your data and removing some photos to free up space.
+    </div>
+
+    <!-- ===== TRIPS LIST VIEW ===== -->
+    <div id="tripsView">
+      <div class="header">
+        <div class="header-left">
+          <h1>My Trips</h1>
+        </div>
+        <div class="header-actions">
+          <div class="toolbar">
+            <button class="btn-secondary" onclick="exportData()" title="Export all data as JSON">Export</button>
+            <button class="btn-secondary" onclick="document.getElementById('importFile').click()" title="Import data from JSON">Import</button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+          </div>
+          <button class="btn-primary" onclick="openTripModal()">+ New Trip</button>
+        </div>
+      </div>
+      <div id="tripsList" class="card-grid"></div>
+      <div id="tripsEmpty" class="empty-state hidden">
+        <div class="empty-icon">&#9992;</div>
+        <h3>No trips yet</h3>
+        <p>Start by adding your first trip!</p>
+        <button class="btn-primary" onclick="openTripModal()">+ New Trip</button>
+      </div>
+    </div>
+
+    <!-- ===== TRIP DETAIL VIEW ===== -->
+    <div id="tripDetailView" class="hidden">
+      <div class="header">
+        <div class="header-left">
+          <button class="back-btn" onclick="showTripsView()">&#8592; Back</button>
+          <h1 id="tripDetailTitle">Trip Name</h1>
+        </div>
+        <div class="header-actions">
+          <button class="btn-primary" onclick="openActivityModal()">+ Activity</button>
+        </div>
+      </div>
+      <div class="trip-detail-info" id="tripDetailInfo"></div>
+      <div id="activitiesList" class="card-grid"></div>
+      <div id="activitiesEmpty" class="empty-state hidden">
+        <div class="empty-icon">&#127796;</div>
+        <h3>No activities yet</h3>
+        <p>Add activities to remember what you did on this trip!</p>
+        <button class="btn-primary" onclick="openActivityModal()">+ Activity</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TRIP MODAL ===== -->
+  <div class="modal-overlay" id="tripModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="tripModalTitle">New Trip</h2>
+        <button class="btn-icon" onclick="closeTripModal()" title="Close">&#10005;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="tripName">Trip Name *</label>
+          <input type="text" id="tripName" placeholder="e.g. Mexico City December 2025">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tripStart">Start Date</label>
+            <input type="date" id="tripStart">
+          </div>
+          <div class="form-group">
+            <label for="tripEnd">End Date</label>
+            <input type="date" id="tripEnd">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Cover Photo</label>
+          <div class="photo-upload" id="tripPhotoUpload">
+            <input type="file" accept="image/*" onchange="handleTripPhoto(event)">
+            <div class="upload-label" id="tripPhotoLabel">
+              <strong>Click to upload</strong> or drag and drop<br>JPG, PNG, WEBP
+            </div>
+            <div class="photo-preview-container hidden" id="tripPhotoPreviewContainer">
+              <img class="photo-preview" id="tripPhotoPreview">
+              <button class="photo-remove" onclick="removeTripPhoto(event)" title="Remove photo">&#10005;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeTripModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveTrip()">Save Trip</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ACTIVITY MODAL ===== -->
+  <div class="modal-overlay" id="activityModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="activityModalTitle">New Activity</h2>
+        <button class="btn-icon" onclick="closeActivityModal()" title="Close">&#10005;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="activityName">Activity Name *</label>
+          <input type="text" id="activityName" placeholder="e.g. Teotihuacan Pyramids">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="activityDate">Date</label>
+            <input type="date" id="activityDate">
+          </div>
+          <div class="form-group">
+            <label for="activityLocation">Location</label>
+            <input type="text" id="activityLocation" placeholder="e.g. Teotihuacan, Edo. de Mexico">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Rating</label>
+          <div class="stars stars-input" id="activityRating">
+            <span class="star" data-value="1">&#9733;</span>
+            <span class="star" data-value="2">&#9733;</span>
+            <span class="star" data-value="3">&#9733;</span>
+            <span class="star" data-value="4">&#9733;</span>
+            <span class="star" data-value="5">&#9733;</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Photo</label>
+          <div class="photo-upload" id="activityPhotoUpload">
+            <input type="file" accept="image/*" onchange="handleActivityPhoto(event)">
+            <div class="upload-label" id="activityPhotoLabel">
+              <strong>Click to upload</strong> or drag and drop<br>JPG, PNG, WEBP
+            </div>
+            <div class="photo-preview-container hidden" id="activityPhotoPreviewContainer">
+              <img class="photo-preview" id="activityPhotoPreview">
+              <button class="photo-remove" onclick="removeActivityPhoto(event)" title="Remove photo">&#10005;</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="activityNotes">Notes</label>
+          <textarea id="activityNotes" placeholder="What did you do? How was it?"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeActivityModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveActivity()">Save Activity</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CONFIRM MODAL ===== -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal" style="max-width: 380px;">
+      <div class="modal-header">
+        <h2>Confirm</h2>
+        <button class="btn-icon" onclick="closeConfirmModal()" title="Close">&#10005;</button>
+      </div>
+      <div class="modal-body">
+        <div class="confirm-body">
+          <p id="confirmMessage">Are you sure?</p>
+        </div>
+        <div class="confirm-actions">
+          <button class="btn-secondary" onclick="closeConfirmModal()">Cancel</button>
+          <button class="btn-danger" id="confirmAction" onclick="">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== DATA LAYER =====
+    const STORAGE_KEY = 'tripTrackerData';
+    const STORAGE_WARN_BYTES = 4 * 1024 * 1024; // 4MB warning
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error('Failed to load data:', e);
+      }
+      return { trips: [] };
+    }
+
+    function saveData(data) {
+      try {
+        const json = JSON.stringify(data);
+        localStorage.setItem(STORAGE_KEY, json);
+        checkStorageUsage();
+      } catch (e) {
+        alert('Failed to save. Storage might be full. Try exporting your data and removing some photos.');
+        console.error('Save error:', e);
+      }
+    }
+
+    function checkStorageUsage() {
+      try {
+        const used = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size;
+        const warning = document.getElementById('storageWarning');
+        if (used > STORAGE_WARN_BYTES) {
+          warning.classList.add('visible');
+        } else {
+          warning.classList.remove('visible');
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).substring(2, 9);
+    }
+
+    // ===== STATE =====
+    let data = loadData();
+    let currentTripId = null;
+    let editingTripId = null;
+    let editingActivityId = null;
+    let selectedRating = 0;
+    let tripPhotoData = null;
+    let activityPhotoData = null;
+
+    // ===== RENDER: TRIPS LIST =====
+    function renderTrips() {
+      const list = document.getElementById('tripsList');
+      const empty = document.getElementById('tripsEmpty');
+
+      if (data.trips.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      list.innerHTML = data.trips.map(trip => {
+        const actCount = trip.activities ? trip.activities.length : 0;
+        const dateStr = formatTripDates(trip.startDate, trip.endDate);
+        const coverHtml = trip.coverPhoto
+          ? `<img src="${trip.coverPhoto}" alt="${escapeHtml(trip.name)}">`
+          : `<span class="placeholder-icon">&#9992;</span>`;
+
+        return `
+          <div class="trip-card" onclick="openTrip('${trip.id}')">
+            <div class="trip-card-actions">
+              <button class="btn-icon" onclick="event.stopPropagation(); openTripModal('${trip.id}')" title="Edit">&#9998;</button>
+              <button class="btn-icon" onclick="event.stopPropagation(); confirmDeleteTrip('${trip.id}')" title="Delete">&#128465;</button>
+            </div>
+            <div class="trip-card-cover">${coverHtml}</div>
+            <div class="trip-card-body">
+              <h3>${escapeHtml(trip.name)}</h3>
+              <div class="trip-card-meta">
+                <span>${dateStr}</span>
+                <span>${actCount} activit${actCount === 1 ? 'y' : 'ies'}</span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ===== RENDER: ACTIVITIES =====
+    function renderActivities() {
+      const trip = data.trips.find(t => t.id === currentTripId);
+      if (!trip) return;
+
+      document.getElementById('tripDetailTitle').textContent = trip.name;
+      const dateStr = formatTripDates(trip.startDate, trip.endDate);
+      document.getElementById('tripDetailInfo').textContent = dateStr;
+
+      const list = document.getElementById('activitiesList');
+      const empty = document.getElementById('activitiesEmpty');
+      const activities = trip.activities || [];
+
+      if (activities.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+
+      // Sort by date
+      const sorted = [...activities].sort((a, b) => {
+        if (!a.date && !b.date) return 0;
+        if (!a.date) return 1;
+        if (!b.date) return -1;
+        return a.date.localeCompare(b.date);
+      });
+
+      list.innerHTML = sorted.map(act => {
+        const photoHtml = act.photo
+          ? `<img src="${act.photo}" alt="${escapeHtml(act.name)}">`
+          : `<span class="placeholder-icon">&#128247;</span>`;
+        const starsHtml = renderStarsHtml(act.rating || 0);
+        const dateStr = act.date ? formatDate(act.date) : '';
+        const locationHtml = act.location
+          ? `<div class="activity-card-location">&#128205; ${escapeHtml(act.location)}</div>`
+          : '';
+        const notesHtml = act.notes
+          ? `<div class="activity-card-notes">${escapeHtml(act.notes)}</div>`
+          : '';
+
+        return `
+          <div class="activity-card">
+            <div class="activity-card-actions">
+              <button class="btn-icon" onclick="openActivityModal('${act.id}')" title="Edit">&#9998;</button>
+              <button class="btn-icon" onclick="confirmDeleteActivity('${act.id}')" title="Delete">&#128465;</button>
+            </div>
+            <div class="activity-card-photo">${photoHtml}</div>
+            <div class="activity-card-body">
+              <h3>${escapeHtml(act.name)}</h3>
+              ${locationHtml}
+              <div class="activity-card-footer">
+                <div class="activity-card-date">${dateStr}</div>
+                <div class="stars">${starsHtml}</div>
+              </div>
+              ${notesHtml}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderStarsHtml(rating) {
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += `<span class="star ${i <= rating ? 'filled' : ''}">&#9733;</span>`;
+      }
+      return html;
+    }
+
+    // ===== VIEW NAVIGATION =====
+    function showTripsView() {
+      document.getElementById('tripsView').classList.remove('hidden');
+      document.getElementById('tripDetailView').classList.add('hidden');
+      currentTripId = null;
+      renderTrips();
+    }
+
+    function openTrip(tripId) {
+      currentTripId = tripId;
+      document.getElementById('tripsView').classList.add('hidden');
+      document.getElementById('tripDetailView').classList.remove('hidden');
+      renderActivities();
+    }
+
+    // ===== TRIP MODAL =====
+    function openTripModal(tripId) {
+      editingTripId = tripId || null;
+      const modal = document.getElementById('tripModal');
+      const title = document.getElementById('tripModalTitle');
+
+      // Reset form
+      document.getElementById('tripName').value = '';
+      document.getElementById('tripStart').value = '';
+      document.getElementById('tripEnd').value = '';
+      tripPhotoData = null;
+      document.getElementById('tripPhotoPreviewContainer').classList.add('hidden');
+      document.getElementById('tripPhotoLabel').classList.remove('hidden');
+
+      if (editingTripId) {
+        const trip = data.trips.find(t => t.id === editingTripId);
+        if (trip) {
+          title.textContent = 'Edit Trip';
+          document.getElementById('tripName').value = trip.name || '';
+          document.getElementById('tripStart').value = trip.startDate || '';
+          document.getElementById('tripEnd').value = trip.endDate || '';
+          if (trip.coverPhoto) {
+            tripPhotoData = trip.coverPhoto;
+            document.getElementById('tripPhotoPreview').src = trip.coverPhoto;
+            document.getElementById('tripPhotoPreviewContainer').classList.remove('hidden');
+            document.getElementById('tripPhotoLabel').classList.add('hidden');
+          }
+        }
+      } else {
+        title.textContent = 'New Trip';
+      }
+
+      modal.classList.add('active');
+      document.getElementById('tripName').focus();
+    }
+
+    function closeTripModal() {
+      document.getElementById('tripModal').classList.remove('active');
+      editingTripId = null;
+      tripPhotoData = null;
+    }
+
+    function saveTrip() {
+      const name = document.getElementById('tripName').value.trim();
+      if (!name) {
+        document.getElementById('tripName').focus();
+        return;
+      }
+
+      const startDate = document.getElementById('tripStart').value;
+      const endDate = document.getElementById('tripEnd').value;
+
+      if (editingTripId) {
+        const trip = data.trips.find(t => t.id === editingTripId);
+        if (trip) {
+          trip.name = name;
+          trip.startDate = startDate;
+          trip.endDate = endDate;
+          trip.coverPhoto = tripPhotoData;
+        }
+      } else {
+        data.trips.push({
+          id: generateId(),
+          name,
+          startDate,
+          endDate,
+          coverPhoto: tripPhotoData,
+          activities: []
+        });
+      }
+
+      saveData(data);
+      closeTripModal();
+      if (currentTripId) {
+        renderActivities();
+      } else {
+        renderTrips();
+      }
+    }
+
+    function handleTripPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        tripPhotoData = e.target.result;
+        document.getElementById('tripPhotoPreview').src = tripPhotoData;
+        document.getElementById('tripPhotoPreviewContainer').classList.remove('hidden');
+        document.getElementById('tripPhotoLabel').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeTripPhoto(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      tripPhotoData = null;
+      document.getElementById('tripPhotoPreviewContainer').classList.add('hidden');
+      document.getElementById('tripPhotoLabel').classList.remove('hidden');
+      // Reset file input
+      const fileInput = document.querySelector('#tripPhotoUpload input[type="file"]');
+      if (fileInput) fileInput.value = '';
+    }
+
+    function confirmDeleteTrip(tripId) {
+      const trip = data.trips.find(t => t.id === tripId);
+      if (!trip) return;
+      showConfirm(
+        `Delete "${trip.name}" and all its activities? This cannot be undone.`,
+        () => {
+          data.trips = data.trips.filter(t => t.id !== tripId);
+          saveData(data);
+          if (currentTripId === tripId) {
+            showTripsView();
+          } else {
+            renderTrips();
+          }
+        }
+      );
+    }
+
+    // ===== ACTIVITY MODAL =====
+    function openActivityModal(activityId) {
+      editingActivityId = activityId || null;
+      const modal = document.getElementById('activityModal');
+      const title = document.getElementById('activityModalTitle');
+
+      // Reset
+      document.getElementById('activityName').value = '';
+      document.getElementById('activityDate').value = '';
+      document.getElementById('activityLocation').value = '';
+      document.getElementById('activityNotes').value = '';
+      selectedRating = 0;
+      activityPhotoData = null;
+      document.getElementById('activityPhotoPreviewContainer').classList.add('hidden');
+      document.getElementById('activityPhotoLabel').classList.remove('hidden');
+      updateStarsUI();
+
+      if (editingActivityId) {
+        const trip = data.trips.find(t => t.id === currentTripId);
+        const act = trip ? trip.activities.find(a => a.id === editingActivityId) : null;
+        if (act) {
+          title.textContent = 'Edit Activity';
+          document.getElementById('activityName').value = act.name || '';
+          document.getElementById('activityDate').value = act.date || '';
+          document.getElementById('activityLocation').value = act.location || '';
+          document.getElementById('activityNotes').value = act.notes || '';
+          selectedRating = act.rating || 0;
+          updateStarsUI();
+          if (act.photo) {
+            activityPhotoData = act.photo;
+            document.getElementById('activityPhotoPreview').src = act.photo;
+            document.getElementById('activityPhotoPreviewContainer').classList.remove('hidden');
+            document.getElementById('activityPhotoLabel').classList.add('hidden');
+          }
+        }
+      } else {
+        title.textContent = 'New Activity';
+      }
+
+      modal.classList.add('active');
+      document.getElementById('activityName').focus();
+    }
+
+    function closeActivityModal() {
+      document.getElementById('activityModal').classList.remove('active');
+      editingActivityId = null;
+      activityPhotoData = null;
+    }
+
+    function saveActivity() {
+      const name = document.getElementById('activityName').value.trim();
+      if (!name) {
+        document.getElementById('activityName').focus();
+        return;
+      }
+
+      const trip = data.trips.find(t => t.id === currentTripId);
+      if (!trip) return;
+
+      const actData = {
+        name,
+        date: document.getElementById('activityDate').value,
+        location: document.getElementById('activityLocation').value.trim(),
+        notes: document.getElementById('activityNotes').value.trim(),
+        rating: selectedRating,
+        photo: activityPhotoData
+      };
+
+      if (editingActivityId) {
+        const act = trip.activities.find(a => a.id === editingActivityId);
+        if (act) {
+          Object.assign(act, actData);
+        }
+      } else {
+        if (!trip.activities) trip.activities = [];
+        trip.activities.push({
+          id: generateId(),
+          ...actData
+        });
+      }
+
+      saveData(data);
+      closeActivityModal();
+      renderActivities();
+    }
+
+    function handleActivityPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        activityPhotoData = e.target.result;
+        document.getElementById('activityPhotoPreview').src = activityPhotoData;
+        document.getElementById('activityPhotoPreviewContainer').classList.remove('hidden');
+        document.getElementById('activityPhotoLabel').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeActivityPhoto(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      activityPhotoData = null;
+      document.getElementById('activityPhotoPreviewContainer').classList.add('hidden');
+      document.getElementById('activityPhotoLabel').classList.remove('hidden');
+      const fileInput = document.querySelector('#activityPhotoUpload input[type="file"]');
+      if (fileInput) fileInput.value = '';
+    }
+
+    function confirmDeleteActivity(activityId) {
+      const trip = data.trips.find(t => t.id === currentTripId);
+      const act = trip ? trip.activities.find(a => a.id === activityId) : null;
+      if (!act) return;
+      showConfirm(
+        `Delete "${act.name}"? This cannot be undone.`,
+        () => {
+          trip.activities = trip.activities.filter(a => a.id !== activityId);
+          saveData(data);
+          renderActivities();
+        }
+      );
+    }
+
+    // ===== STARS INPUT =====
+    function setupStarsInput() {
+      const container = document.getElementById('activityRating');
+      const stars = container.querySelectorAll('.star');
+
+      stars.forEach(star => {
+        star.addEventListener('click', () => {
+          const val = parseInt(star.dataset.value);
+          selectedRating = (selectedRating === val) ? 0 : val; // toggle off if clicking same
+          updateStarsUI();
+        });
+
+        star.addEventListener('mouseenter', () => {
+          const val = parseInt(star.dataset.value);
+          stars.forEach(s => {
+            s.classList.toggle('filled', parseInt(s.dataset.value) <= val);
+          });
+        });
+
+        star.addEventListener('mouseleave', () => {
+          updateStarsUI();
+        });
+      });
+    }
+
+    function updateStarsUI() {
+      const stars = document.querySelectorAll('#activityRating .star');
+      stars.forEach(s => {
+        s.classList.toggle('filled', parseInt(s.dataset.value) <= selectedRating);
+      });
+    }
+
+    // ===== CONFIRM MODAL =====
+    let confirmCallback = null;
+
+    function showConfirm(message, onConfirm) {
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirmAction').onclick = () => {
+        closeConfirmModal();
+        if (confirmCallback) confirmCallback();
+      };
+      document.getElementById('confirmModal').classList.add('active');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.remove('active');
+      confirmCallback = null;
+    }
+
+    // ===== EXPORT / IMPORT =====
+    function exportData() {
+      const json = JSON.stringify(data, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `trip-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported.trips || !Array.isArray(imported.trips)) {
+            alert('Invalid file format. Expected a Trip Tracker export file.');
+            return;
+          }
+          showConfirm(
+            `Import ${imported.trips.length} trip(s)? This will replace all existing data.`,
+            () => {
+              data = imported;
+              saveData(data);
+              showTripsView();
+            }
+          );
+        } catch (err) {
+          alert('Failed to read file. Make sure it is a valid JSON export.');
+        }
+      };
+      reader.readAsText(file);
+      // Reset input so same file can be imported again
+      event.target.value = '';
+    }
+
+    // ===== UTILITIES =====
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      try {
+        const d = new Date(dateStr + 'T12:00:00');
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch (e) {
+        return dateStr;
+      }
+    }
+
+    function formatTripDates(start, end) {
+      if (!start && !end) return '';
+      if (start && end) return `${formatDate(start)} - ${formatDate(end)}`;
+      if (start) return `From ${formatDate(start)}`;
+      return `Until ${formatDate(end)}`;
+    }
+
+    // ===== KEYBOARD SHORTCUTS =====
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('confirmModal').classList.contains('active')) {
+          closeConfirmModal();
+        } else if (document.getElementById('activityModal').classList.contains('active')) {
+          closeActivityModal();
+        } else if (document.getElementById('tripModal').classList.contains('active')) {
+          closeTripModal();
+        }
+      }
+    });
+
+    // Close modals on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          overlay.classList.remove('active');
+        }
+      });
+    });
+
+    // ===== INIT =====
+    function init() {
+      setupStarsInput();
+      checkStorageUsage();
+      renderTrips();
+    }
+
+    init();
+  </script>
+</body>
+</html>
